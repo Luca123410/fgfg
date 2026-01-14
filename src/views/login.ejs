@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leviathan | Accesso God Tier</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* PALETTE LEVIATHAN SEA/DRAGON */
+            --dragon-teal: #2dd4bf;   /* Verde Acqua Drago */
+            --ocean-blue: #0ea5e9;    /* Blu Oceano */
+            --deep-abyss: #020617;    /* Sfondo scuro */
+            --danger: #f43f5e;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--deep-abyss);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- SFONDO ABISSO --- */
+        .background-fx {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: -1;
+            background: radial-gradient(circle at 50% 50%, #134e4a 0%, #0f172a 50%, #020617 100%);
+            overflow: hidden;
+        }
+        
+        .background-fx::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%; right: -50%; bottom: -50%;
+            background: 
+                radial-gradient(circle at center, transparent 0%, #020617 70%),
+                conic-gradient(from 0deg at 50% 50%, var(--dragon-teal), transparent 30%, var(--ocean-blue), transparent 60%, var(--dragon-teal));
+            animation: spin 30s linear infinite;
+            opacity: 0.15;
+            filter: blur(80px);
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* --- BOX LOGIN VETRO --- */
+        .login-box {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(45, 212, 191, 0.2);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+            z-index: 10;
+            /* Transizione fluida se ruoti il telefono */
+            transition: all 0.3s ease;
+        }
+
+        /* --- LOGO --- */
+        .logo-img {
+            width: 140px;
+            height: auto;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 20px rgba(45, 212, 191, 0.5));
+            transition: width 0.3s ease;
+        }
+
+        h1.metallic-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-weight: 900;
+            background: linear-gradient(to bottom, #f0fdfa 0%, var(--dragon-teal) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+            position: relative;
+        }
+
+        .subtitle {
+            color: var(--ocean-blue);
+            font-size: 0.85rem;
+            margin-top: 8px;
+            margin-bottom: 35px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 600;
+            opacity: 0.9;
+        }
+
+        /* --- INPUT --- */
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        input {
+            width: 100%;
+            padding: 16px;
+            background: rgba(2, 6, 23, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--dragon-teal);
+            box-shadow: 0 0 20px rgba(45, 212, 191, 0.2);
+            background: rgba(2, 6, 23, 0.8);
+        }
+
+        input::placeholder { color: #475569; }
+
+        /* --- BOTTONE --- */
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(20, 184, 166, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(45, 212, 191, 0.5);
+            background: linear-gradient(135deg, var(--dragon-teal) 0%, #14b8a6 100%);
+        }
+
+        .error-msg {
+            background: rgba(244, 63, 94, 0.15);
+            color: #fda4af;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* --- MOBILE OPTIMIZATION (NUOVO) --- */
+        @media (max-width: 480px) {
+            .login-box {
+                padding: 30px 20px; /* Meno spazio interno */
+                width: 90%; /* Occupa il 90% della larghezza schermo */
+                max-width: 100%;
+            }
+
+            h1.metallic-title {
+                font-size: 1.8rem; /* Titolo leggermente più piccolo */
+            }
+
+            .logo-img {
+                width: 110px; /* Logo più piccolo */
+                margin-bottom: 15px;
+            }
+
+            .subtitle {
+                font-size: 0.75rem;
+                margin-bottom: 25px;
+            }
+            
+            input {
+                padding: 14px; /* Input meno alti */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background-fx"></div>
+
+    <div class="login-box">
+        <img src="https://i.ibb.co/jvTQLbjb/Gemini-Generated-Image-51j2ce51j2ce51j2-1.png" alt="Leviathan Logo" class="logo-img">
+        
+        <h1 class="metallic-title">LEVIATHAN</h1>
+        <p class="subtitle">GOD TIER DATABASE</p>
+
+        <% if (error) { %>
+            <div class="error-msg">
+                <span>⚠️</span> 
+                <%= error %>
+            </div>
+        <% } %>
+
+        <form action="/login" method="POST">
+            <div class="input-group">
+                <input type="text" name="username" placeholder="Nome Utente" required autocomplete="off">
+            </div>
+            <div class="input-group">
+                <input type="password" name="password" placeholder="Codice di Accesso" required>
+            </div>
+            <button type="submit">ACCEDI</button>
+        </form>
+    </div>
+
+</body>
+</html>

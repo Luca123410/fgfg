@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEVIATHAN | RISULTATI RICERCA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2dd4bf; --secondary: #3b82f6; --danger: #f43f5e;
+            --bg-deep: #020617; --border-glass: rgba(45, 212, 191, 0.2);
+            --font-tech: 'Orbitron', sans-serif; --font-ui: 'Rajdhani', sans-serif;
+        }
+        body { background-color: var(--bg-deep); color: #e2e8f0; font-family: var(--font-ui); margin: 0; padding: 40px; }
+        #particles-js { position: fixed; width: 100%; height: 100%; top: 0; left: 0; z-index: -1; background: radial-gradient(circle at 50% 50%, #134e4a 0%, #020617 100%); }
+        .container { max-width: 1200px; margin: 0 auto; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(20px); border: 1px solid var(--border-glass); border-radius: 15px; padding: 30px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 2px solid var(--primary); padding-bottom: 15px; }
+        h1 { font-family: var(--font-tech); color: var(--primary); margin: 0; letter-spacing: 2px; }
+        .back-btn { color: var(--secondary); text-decoration: none; font-family: var(--font-tech); font-size: 0.8rem; border: 1px solid var(--secondary); padding: 8px 15px; border-radius: 5px; transition: 0.3s; }
+        .back-btn:hover { background: var(--secondary); color: white; }
+        .data-row { display: flex; align-items: center; justify-content: space-between; background: rgba(30, 41, 59, 0.4); border: 1px solid var(--border-glass); padding: 15px 20px; margin-bottom: 10px; border-radius: 8px; transition: 0.2s; }
+        .data-row:hover { background: rgba(45, 212, 191, 0.1); border-color: var(--primary); }
+        .torrent-info { display: flex; flex-direction: column; gap: 5px; flex-grow: 1; margin-right: 20px; }
+        .torrent-title { font-weight: 600; font-size: 1.1rem; color: white; word-break: break-all; }
+        .torrent-meta { font-size: 0.85rem; color: #94a3b8; display: flex; gap: 15px; }
+        .seeders { color: #4ade80; font-weight: bold; }
+        .btn-del { background: rgba(244, 63, 94, 0.2); border: 1px solid var(--danger); color: white; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-family: var(--font-tech); font-size: 0.7rem; transition: 0.3s; }
+        .btn-del:hover { background: var(--danger); }
+    </style>
+</head>
+<body>
+    <div id="particles-js"></div>
+    <div class="container">
+        <div class="header">
+            <div>
+                <p style="color: var(--secondary); margin: 0; font-size: 0.8rem; font-weight: bold;">RISULTATI PER:</p>
+                <h1><%= title.toUpperCase() %></h1>
+            </div>
+            <a href="/" class="back-btn">TORNA ALLA CORE</a>
+        </div>
+
+        <% if (torrents.length === 0) { %>
+            <div style="text-align: center; padding: 50px; opacity: 0.5;">
+                <h3>NESSUN TORRENT TROVATO NEL DATABASE</h3>
+            </div>
+        <% } else { %>
+            <% torrents.forEach(t => { %>
+                <div class="data-row">
+                    <div class="torrent-info">
+                        <span class="torrent-title"><%= t.title %></span>
+                        <div class="torrent-meta">
+                            <span>📦 <%= (t.size / (1024**3)).toFixed(2) %> GB</span>
+                            <span class="seeders">👤 <%= t.seeders %> SEEDERS</span>
+                            <span style="color: var(--primary)">📡 <%= t.provider %></span>
+                        </div>
+                    </div>
+                    <form action="/delete/<%= t.info_hash %>" method="POST" onsubmit="return confirm('Eliminare definitivamente?');">
+                        <button type="submit" class="btn-del">ELIMINA</button>
+                    </form>
+                </div>
+            <% }) %>
+        <% } %>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script>
+        particlesJS('particles-js', { "particles": { "number": { "value": 60 }, "color": { "value": "#2dd4bf" }, "line_linked": { "enable": true, "color": "#2dd4bf", "opacity": 0.2 }, "move": { "enable": true, "speed": 1.5 } } });
+    </script>
+</body>
+</html>

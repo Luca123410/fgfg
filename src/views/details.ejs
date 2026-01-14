@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= meta.title %> | Leviathan Details</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-body: #0d1117;
+            --bg-card: #161b22;
+            --bg-card-hover: #21262d;
+            --border: #30363d;
+            --text-main: #c9d1d9;
+            --text-dim: #8b949e;
+            --accent-blue: #58a6ff;
+            --accent-green: #238636;
+            --accent-red: #da3633;
+            --accent-purple: #8957e5;
+            --neon-glow: 0 0 15px rgba(88, 166, 255, 0.3);
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding-bottom: 50px;
+        }
+
+        /* --- HERO SECTION (Sfondo gigante sfocato) --- */
+        .hero-banner {
+            position: relative;
+            width: 100%;
+            /* Usiamo il poster o lo sfondo se disponibile come background gigante */
+            background-image: url('<%= meta.background || meta.poster %>');
+            background-size: cover;
+            background-position: center top;
+            padding: 60px 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.8);
+        }
+
+        /* Overlay scuro per rendere il testo leggibile */
+        .hero-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(to bottom, rgba(13, 17, 23, 0.7) 0%, rgba(13, 17, 23, 1) 100%);
+            backdrop-filter: blur(8px); /* Effetto sfocatura vetro */
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2; /* Sta sopra l'overlay */
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            gap: 40px;
+            align-items: flex-start;
+        }
+
+        .poster-frame {
+            flex-shrink: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5), var(--neon-glow);
+            border: 2px solid var(--border);
+        }
+        .poster-frame img {
+            display: block;
+            width: 300px;
+            height: auto;
+        }
+
+        .meta-info {
+            flex-grow: 1;
+        }
+
+        /* Titolo epico */
+        h1.movie-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            margin: 0 0 15px 0;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            letter-spacing: 1px;
+        }
+
+        .badges-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .meta-badge {
+            background: rgba(255,255,255,0.1);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .badge-type { background: var(--accent-blue); color: white; border: none; }
+        .badge-year { color: var(--text-main); }
+        .badge-id { font-family: 'JetBrains Mono', monospace; color: var(--text-dim); }
+
+        .plot-summary {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--text-main);
+            max-width: 800px;
+            margin-bottom: 30px;
+            background: rgba(22, 27, 34, 0.6);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid var(--accent-blue);
+        }
+
+        /* --- BOTTONI AZIONE --- */
+        .action-bar {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+            color: white;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        
+        .btn-back { background: transparent; border: 1px solid var(--border); color: var(--text-dim); }
+        .btn-back:hover { border-color: var(--text-main); color: var(--text-main); }
+        
+        .btn-scrape { 
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); 
+            box-shadow: var(--neon-glow);
+        }
+        .btn-delete { background: var(--accent-red); padding: 6px 12px; font-size: 0.8rem; }
+
+        /* --- SEZIONE TORRENT (Modern Data Grid) --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 15px;
+        }
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: var(--accent-blue);
+            margin: 0;
+        }
+
+        /* Stile della "Tabella" moderna a schede */
+        .torrent-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .torrent-header-row {
+            display: grid;
+            /* Definizione colonne: Source | Qualità | Titolo (flessibile) | Size | Seed | Azioni */
+            grid-template-columns: 120px 150px 1fr 100px 80px 80px;
+            padding: 10px 20px;
+            font-weight: 600;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .torrent-card {
+            display: grid;
+            grid-template-columns: 120px 150px 1fr 100px 80px 80px;
+            align-items: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 15px 20px;
+            transition: all 0.2s;
+        }
+        .torrent-card:hover {
+            border-color: var(--accent-blue);
+            background: var(--bg-card-hover);
+            transform: translateX(5px);
+        }
+
+        .source-cell { display: flex; align-items: center; gap: 8px; font-weight: bold; }
+        .source-icon { font-size: 1.2rem; }
+
+        /* Badge per qualità e codec */
+        .quality-badges { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+        .q-badge { 
+            font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; font-weight: bold; 
+            background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+        }
+        .q-4k { background: rgba(137, 87, 229, 0.2); color: #d2a8ff; border-color: var(--accent-purple); }
+        .q-1080 { background: rgba(88, 166, 255, 0.2); color: var(--accent-blue); }
+
+        .magnet-link {
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 600;
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding-right: 20px;
+            transition: color 0.2s;
+        }
+        .magnet-link:hover { color: var(--accent-blue); }
+
+        .seeders-cell { font-weight: bold; }
+        .seed-high { color: var(--accent-green); }
+        .seed-med { color: #e3b341; }
+        .seed-low { color: var(--accent-red); }
+
+        .date-cell { font-size: 0.75rem; color: var(--text-dim); }
+
+        /* Alert messaggi */
+        .alert { padding: 15px; border-radius: 8px; margin-bottom: 20px; background: rgba(35, 134, 54, 0.2); border: 1px solid var(--accent-green); color: #7ee787; }
+
+        /* Responsive per schermi piccoli */
+        @media (max-width: 768px) {
+            .hero-content { flex-direction: column; align-items: center; text-align: center; }
+            .poster-frame img { width: 200px; }
+            .badges-row, .action-bar { justify-content: center; }
+            .torrent-header-row { display: none; } /* Nascondi intestazioni su mobile */
+            .torrent-card { 
+                grid-template-columns: 1fr; /* Una colonna su mobile */
+                gap: 10px;
+                text-align: center;
+            }
+            .source-cell, .quality-badges { justify-content: center; align-items: center; }
+            .magnet-link { white-space: normal; word-break: break-word; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero-banner">
+        <div class="hero-overlay"></div>
+        
+        <div class="hero-content">
+            <div class="poster-frame">
+                <% if (meta.poster) { %>
+                    <img src="<%= meta.poster %>" alt="<%= meta.title %> Poster">
+                <% } else { %>
+                    <div style="width:300px; height:450px; background:#21262d; display:flex; justify-content:center; align-items:center; color:var(--text-dim);">No Poster</div>
+                <% } %>
+            </div>
+
+            <div class="meta-info">
+                <div style="margin-bottom: 20px;">
+                    <a href="/" class="btn btn-back">← Dashboard</a>
+                </div>
+
+                <h1 class="movie-title"><%= meta.title %></h1>
+                
+                <div class="badges-row">
+                    <span class="meta-badge badge-type"><%= meta.type === 'movie' ? '🎬 FILM' : '📺 SERIE TV' %></span>
+                    <span class="meta-badge badge-year">📅 <%= meta.year %></span>
+                    <% if (meta.imdb_id) { %><span class="meta-badge badge-id">IMDB: <%= meta.imdb_id %></span><% } %>
+                    <span class="meta-badge badge-id">TMDB: <%= meta.tmdb_id %></span>
+                </div>
+
+                <% if (meta.plot) { %>
+                    <div class="plot-summary">
+                        <%= meta.plot %>
+                    </div>
+                <% } %>
+
+                <div class="action-bar">
+                    <form action="/process/<%= meta.type %>/<%= meta.tmdb_id %>" method="GET">
+                         <button type="submit" class="btn btn-scrape">⚡ RE-SCRAPE ORA</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        
+        <% if (message) { %>
+            <div class="alert">
+                <%= message %>
+            </div>
+        <% } %>
+
+        <div class="section-header">
+            <h2 class="section-title">Found Torrents (<%= torrents.length %>)</h2>
+             <span style="color: var(--text-dim); font-size: 0.9rem;">Database Locale</span>
+        </div>
+
+        <% if (torrents.length === 0) { %>
+            <div style="text-align: center; padding: 50px; color: var(--text-dim); background: var(--bg-card); border-radius: 10px; border: 1px dashed var(--border);">
+                <h3>Nessun torrent trovato nel database.</h3>
+                <p>Premi "RE-SCRAPE ORA" in alto per cercare nuove fonti.</p>
+            </div>
+        <% } else { %>
+            
+            <div class="torrent-grid">
+                <div class="torrent-header-row">
+                    <div>Source</div>
+                    <div>Quality / Codec</div>
+                    <div>Release Title (Click to Copy Magnet)</div>
+                    <div>Size</div>
+                    <div>Seeds</div>
+                    <div style="text-align: right;">Action</div>
+                </div>
+
+                <% torrents.forEach(function(t) { 
+                    // Logica per estrarre info extra dal titolo
+                    const titleLower = t.title.toLowerCase();
+                    let qualityClass = '';
+                    let qualityText = 'SD';
+                    if (titleLower.includes('2160p') || titleLower.includes('4k')) { qualityText = '4K UHD'; qualityClass = 'q-4k'; }
+                    else if (titleLower.includes('1080p')) { qualityText = '1080p'; qualityClass = 'q-1080'; }
+                    else if (titleLower.includes('720p')) { qualityText = '720p'; }
+
+                    let codec = '';
+                    if (titleLower.includes('x265') || titleLower.includes('hevc')) codec = 'x265/HEVC';
+                    else if (titleLower.includes('x264') || titleLower.includes('h264')) codec = 'x264/AVC';
+
+                    // Icona Fonte
+                    let sourceIcon = '🌐';
+                    if (t.source.toLowerCase().includes('corsaro')) sourceIcon = '🏴‍☠️';
+                    if (t.source.toLowerCase().includes('1337')) sourceIcon = '🟢';
+                    if (t.source.toLowerCase().includes('torrentio')) sourceIcon = '🤖';
+
+                    // Colore Seeders
+                    let seedClass = 'seed-low';
+                    if (t.seeders >= 20) seedClass = 'seed-high';
+                    else if (t.seeders >= 5) seedClass = 'seed-med';
+                %>
+                    <div class="torrent-card">
+                        <div class="source-cell">
+                            <span class="source-icon"><%= sourceIcon %></span>
+                            <%= t.source %>
+                        </div>
+                        
+                        <div class="quality-badges">
+                            <span class="q-badge <%= qualityClass %>"><%= qualityText %></span>
+                            <% if(codec) { %><span class="q-badge" style="color: var(--text-dim);"><%= codec %></span><% } %>
+                        </div>
+
+                        <div>
+                            <a href="<%= t.magnet %>" class="magnet-link" title="<%= t.title %>">
+                                🧲 <%= t.title %>
+                            </a>
+                        </div>
+
+                        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem;">
+                            <%= (t.size_bytes / (1024*1024*1024)).toFixed(2) %> GB
+                        </div>
+
+                        <div class="seeders-cell <%= seedClass %>">
+                           👤 <%= t.seeders %>
+                        </div>
+
+                        <div style="text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 5px;">
+                            <form action="/delete/<%= t.info_hash %>" method="POST" onsubmit="return confirm('Sei sicuro di voler eliminare questo torrent dal database?');">
+                                <button type="submit" class="btn btn-delete">🗑️ Elimina</button>
+                            </form>
+                             <span class="date-cell">Found: <%= new Date(t.upload_date).toLocaleDateString() %></span>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
+        <% } %>
+    </div>
+
+</body>
+</html>

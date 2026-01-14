@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEVIATHAN | FILE MANAGER</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Palette coordinata con Dashboard e Login  */
+            --primary: #2dd4bf;       /* Teal (Dragon) */
+            --secondary: #3b82f6;     /* Blue (Ocean) */
+            --danger: #f43f5e;        /* Red */
+            --bg-deep: #020617;       /* Deep Abyss */
+            --border-glass: rgba(45, 212, 191, 0.2); 
+            --font-tech: 'Orbitron', sans-serif;
+            --font-ui: 'Rajdhani', sans-serif;
+        }
+
+        * { box-sizing: border-box; outline: none; }
+
+        body {
+            background-color: var(--bg-deep);
+            color: #e2e8f0;
+            font-family: var(--font-ui);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* Background animato con particelle  */
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0; left: 0;
+            background: radial-gradient(circle at 50% 50%, #134e4a 0%, #0f172a 60%, #020617 100%);
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+        }
+
+        /* Header e Navigazione */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-glass);
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            font-family: var(--font-tech);
+            color: var(--primary);
+            letter-spacing: 4px;
+            margin: 0;
+            text-shadow: 0 0 20px rgba(45, 212, 191, 0.3);
+        }
+
+        .back-link {
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: bold;
+            font-family: var(--font-tech);
+            font-size: 0.8rem;
+            transition: 0.3s;
+        }
+        .back-link:hover { color: var(--primary); text-shadow: 0 0 10px var(--primary); }
+
+        /* Messaggi Alert */
+        .alert-msg {
+            background: var(--primary);
+            color: #020617;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-weight: 700;
+            text-align: center;
+            font-family: var(--font-tech);
+            font-size: 0.8rem;
+        }
+
+        /* Filtri e Ricerca Rapida */
+        .tools {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .search-mini {
+            flex-grow: 1;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border-glass);
+            padding: 10px 15px;
+            border-radius: 5px;
+            color: white;
+            font-family: var(--font-ui);
+        }
+
+        /* Tabella Dati */
+        .table-wrapper { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 15px;
+            border-bottom: 2px solid var(--primary);
+            color: var(--primary);
+            font-family: var(--font-tech);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        tr:hover { background: rgba(45, 212, 191, 0.05); }
+
+        .type-badge {
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: var(--font-tech);
+        }
+        .badge-movie { border: 1px solid var(--primary); color: var(--primary); }
+        .badge-tv { border: 1px solid var(--secondary); color: var(--secondary); }
+
+        /* Tasto Elimina */
+        .btn-del {
+            background: rgba(244, 63, 94, 0.1);
+            border: 1px solid var(--danger);
+            color: #fda4af;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: var(--font-tech);
+            font-size: 0.65rem;
+            transition: 0.3s;
+        }
+        .btn-del:hover { background: var(--danger); color: white; box-shadow: 0 0 15px var(--danger); }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-deep); }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+    </style>
+</head>
+<body>
+
+    <div id="particles-js"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>FILE MANAGER</h1>
+            <a href="/" class="back-link">← TORNA ALLA CORE</a>
+        </div>
+
+        <% if (typeof message !== 'undefined' && message) { %>
+            <div class="alert-msg">> <%= message %></div>
+        <% } %>
+
+        <div class="tools">
+            <input type="text" id="quickSearch" class="search-mini" placeholder="Filtra titoli in tempo reale...">
+        </div>
+
+        <div class="table-wrapper">
+            <table id="fileTable">
+                <thead>
+                    <tr>
+                        <th>Titolo Torrent</th>
+                        <th>Tipo</th>
+                        <th>Data Indicizzazione</th>
+                        <th style="text-align: right;">Gestione</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (files && files.length > 0) { %>
+                        <% files.forEach(file => { %>
+                            <tr>
+                                <td>
+                                    <div style="font-weight: 600; color: #fff;"><%= file.title %></div>
+                                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: #64748b;">
+                                        HASH: <%= (file.info_hash) ? file.info_hash.substring(0, 16).toUpperCase() : 'N/D' %>...
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="type-badge <%= file.type === 'movie' ? 'badge-movie' : 'badge-tv' %>">
+                                        <%= (file.type) ? file.type.toUpperCase() : 'N/A' %>
+                                    </span>
+                                </td>
+                                <td style="font-size: 0.85rem; color: #94a3b8;">
+                                    <%= (file.upload_date) ? new Date(file.upload_date).toLocaleString('it-IT') : 'Data non disp.' %>
+                                </td>
+                                <td style="text-align: right;">
+                                    <form action="/delete/<%= file.info_hash %>" method="POST" onsubmit="return confirm('ELIMINAZIONE DEFINITIVA: Procedere?');">
+                                        <button type="submit" class="btn-del">WIPE DATA</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="4" style="text-align: center; opacity: 0.5; padding: 40px;">NESSUN DATO PRESENTE NEL DATABASE</td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script>
+        // Configurazione Particles coordinata 
+        particlesJS('particles-js', {
+            "particles": {
+                "number": { "value": 70 },
+                "color": { "value": ["#2dd4bf", "#3b82f6"] },
+                "shape": { "type": "circle" },
+                "opacity": { "value": 0.4 },
+                "size": { "value": 2, "random": true },
+                "line_linked": { "enable": true, "distance": 150, "color": "#2dd4bf", "opacity": 0.2, "width": 1 },
+                "move": { "enable": true, "speed": 1.5, "direction": "none", "random": false, "straight": false, "out_mode": "out", "bounce": false }
+            },
+            "interactivity": { "events": { "onhover": { "enable": true, "mode": "grab" }, "onclick": { "enable": true, "mode": "push" } } },
+            "retina_detect": true
+        });
+
+        // Funzione di ricerca rapida (filtra la tabella senza ricaricare)
+        document.getElementById('quickSearch').addEventListener('keyup', function() {
+            let filter = this.value.toUpperCase();
+            let rows = document.getElementById('fileTable').getElementsByTagName('tr');
+            for (let i = 1; i < rows.length; i++) {
+                let titleCol = rows[i].getElementsByTagName('td')[0];
+                if (titleCol) {
+                    let text = titleCol.textContent || titleCol.innerText;
+                    rows[i].style.display = (text.toUpperCase().indexOf(filter) > -1) ? "" : "none";
+                }
+            }
+        });
+    </script>
+</body>
+</html>

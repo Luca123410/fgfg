@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  # IL DATABASE (PostgreSQL)
+  db:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: leviathan
+      POSTGRES_PASSWORD: 1996  # <--- Password definita qui
+      POSTGRES_DB: torrent_library
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  # IL GESTORE (App Node.js + GUI)
+  indexer:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      # CORREZIONE QUI SOTTO: Ho messo '1996' al posto di 'password_segreta_db'
+      - DATABASE_URL=postgres://leviathan:1996@db:5432/torrent_library
+      - TMDB_KEY=4b9dfb8b1c9f1720b5cd1d7efea1d845
+    depends_on:
+      - db
+    volumes:
+      - ./src:/app/src
+
+volumes:
+  postgres_data:
